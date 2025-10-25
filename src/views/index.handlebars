@@ -1,0 +1,68 @@
+<div class="container mt-5">
+    <h1 class="text-center mb-4">Página De Inicio</h1>
+
+    <form id="formChat">
+        
+        <div class="mb-3">
+            <label for="inputUsername" class="form-label">Nombre de Usuario</label>
+            <input type="text" id="inputUsername" class="form-control" placeholder="Ingrese nombre de usuario" required>
+        </div>
+
+        <label for="inputChat" class="form-label">Mensaje</label>
+        <div class="input-group mb-4">
+            <input type="text" id="inputChat" class="form-control" placeholder="Escriba su mensaje..." required>
+            <button class="btn btn-primary" type="submit">Enviar Mensaje</button>
+        </div>
+    </form>
+
+    <div id="chatBox" class="card">
+        <h2 class="card-header bg-light fs-5">
+            CHAT BOX
+        </h2>
+        <div class="card-body" style="min-height: 250px; max-height: 400px; overflow-y: auto;">
+        </div>
+    </div>
+</div>
+
+{{!-- Manejo de webSocket --}}
+<script src="/socket.io/socket.io.js"></script>
+<script>
+
+const socket = io();
+
+//capturamos historial de mensajes
+
+socket.on("mHistory",(mensajes)=>{
+    const chatBox = document.getElementById("chatBox");
+    mensajes.forEach(m =>{
+      chatBox.innerHTML += `<p>${m.user} - ${m.message}</p>` 
+    })
+
+})
+
+
+//Formulario
+const formChat = document.getElementById("formChat");
+const inputChat = document.getElementById("inputChat");
+const inputUsername = document.getElementById("inputUsername");
+formChat.addEventListener("submit",(event)=>{
+    //prevenimos la recarga
+    event.preventDefault();
+    //obtenemos el mensaje
+    const message = inputChat.value;
+    const user = inputUsername.value;
+    inputChat.value = "";
+    //realizamos un evento para mandar el contenido del mensaje
+    socket.emit("new message",{ message, user })
+});
+
+//obtenemos la retransmision de un nuevo mensaje
+
+socket.on("broadcast new message",(data)=>{
+    //insertamos el mensaje en el html
+    const chatBox = document.getElementById("chatBox");
+    chatBox.innerHTML += `<p>${data.user} - ${data.message}</p>`
+})
+
+
+</script>
